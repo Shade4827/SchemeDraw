@@ -1,8 +1,14 @@
 <template>
   <main>
     <div class="button-bar">
+      <input
+        type="number"
+        min="1"
+        step="1"
+        v-model="pickCardNum"
+      />
       <button
-        @click="pickScheme"
+        @click="pickSchemes"
         :disabled="!schemes"
       >
         Pick
@@ -53,6 +59,33 @@
           <p>Loading...</p>
         </div>
       </div>
+
+      <div class="right-panel">
+        <p>Picked Schemes:</p>
+        <div class="scrollable-list">
+          <ul>
+            <li
+              v-for="(s, i) in pickSchemeList"
+              :key="i"
+              class="image-container"
+            >
+              <img
+                :src="s.image_uris.normal"
+                alt="Picked Scheme Card"
+                @click="openModal(s.image_uris.large)"
+              />
+              <button
+                class="zoom-button"
+                @click.stop="openModal(s.image_uris.large)"
+                title="Zoom"
+              >
+                🔍
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
       <div class="right-panel">
         <p>Ongoing Schemes:</p>
         <div class="scrollable-list">
@@ -126,6 +159,8 @@ const index = ref<number>(-1)
 const ongoingSchemes = ref<Scheme[]>([])
 const modalOpen = ref<boolean>(false)
 const modalImageSrc = ref<string>('')
+const pickCardNum = ref<number>(1)
+const pickSchemeList = ref<Scheme[]>([])
 
 interface QueryOptions {
   japaneseOnly: boolean
@@ -165,14 +200,30 @@ onMounted(async () => {
   await fetchScheme()
 })
 
-const pickScheme = () => {
-  if (schemes.value && index.value !== null) {
-    if (schemes.value[index.value]?.type_line === 'Ongoing Scheme' || schemes.value[index.value]?.type_line === '持続計略') {
+const pickSchemes = () => {
+  if (!schemes.value || schemes.value.length === 0) {
+    return
+  }
+  pickSchemeList.value = []
+
+  const count = Math.max(1, Math.floor(pickCardNum.value || 1))
+  for (let i = 0; i < count; i++) {
+    console.log(`Picking scheme ${i + 1} of ${count}...`)
+    if (
+      index.value >= 0 &&
+      (schemes.value[index.value]?.type_line === 'Ongoing Scheme' || schemes.value[index.value]?.type_line === '持続計略')
+    ) {
       schemes.value.splice(index.value, 1)
       index.value = index.value >= schemes.value.length ? -1 : index.value - 1
     }
 
+    if (!schemes.value || schemes.value.length === 0) {
+      index.value = -1
+      break
+    }
+
     index.value = (index.value + 1) % schemes.value.length
+    pickSchemeList.value.push(schemes.value[index.value] as Scheme)
 
     if (schemes.value[index.value]?.type_line === 'Ongoing Scheme' || schemes.value[index.value]?.type_line === '持続計略') {
       ongoingSchemes.value.push(schemes.value[index.value] as Scheme)
