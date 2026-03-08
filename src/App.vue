@@ -61,7 +61,7 @@
         </div>
       </div>
 
-      <div>
+      <div class="right-panel">
         <p>Picked Schemes:</p>
         <div class="scrollable-list">
           <ul>
