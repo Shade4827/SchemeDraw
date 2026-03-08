@@ -6,8 +6,7 @@
         min="1"
         step="1"
         v-model="pickCardNum"
-      >
-      </input>
+      />
       <button
         @click="pickSchemes"
         :disabled="!schemes"
